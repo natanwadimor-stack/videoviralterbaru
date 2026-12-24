@@ -182,9 +182,10 @@ async function muatVideo(filterUser) {
     list.innerHTML = videos.map(v => {
       let uploader = v.user || v.username || 'Anonim';
       let judulAman = (v.title||'').replace(/'/g,"").replace(/</g,"");
+      let thumbAman = v.thumbnail && v.thumbnail !== '' ? v.thumbnail : 'https://via.placeholder.com/320x180?text=' + encodeURIComponent(judulAman || 'Video');
       return `
       <div class="card" onclick="putarVideo('${v.id}', '${judulAman}')">
-        <img src="${v.thumbnail}" onerror="this.src='https://via.placeholder.com/320x180?text=Video'">
+        <img src="${thumbAman}" onerror="this.onerror=null;this.src='https://via.placeholder.com/320x180?text=' + encodeURIComponent('${judulAman}')">
         <p>${v.title}</p>
         <span class="userBadge" onclick="bukaProfil('${uploader}')">👤 ${uploader}</span>
         <span>▶ TONTON SEKARANG - FULLSCREEN!</span>
@@ -224,11 +225,12 @@ async function uploadVideo() {
     if (data.sukses) {
       status.style.color='#00ff88'; status.innerText='BERHASIL! Video Anda sudah terunggah dan siap ditonton!';
       const judulBaru = data.title || file.name;
+      const thumbBaru = data.thumbnail && data.thumbnail !== '' ? data.thumbnail : 'https://via.placeholder.com/320x180?text=' + encodeURIComponent(judulBaru);
       const list = document.getElementById('list');
       const kartuBaru = document.createElement('div');
       kartuBaru.className = 'card';
       kartuBaru.innerHTML = `
-        <img src="${data.thumbnail || 'https://via.placeholder.com/320x180?text=' + encodeURIComponent(judulBaru)}">
+        <img src="${thumbBaru}" onerror="this.onerror=null;this.src='https://via.placeholder.com/320x180?text=' + encodeURIComponent('${judulBaru.replace(/'/g,'')}')">
         <p>${judulBaru}</p>
         <span class="userBadge">👤 ${vvUser || 'Anonim'}</span>
         <span>▶ TONTON SEKARANG - FULLSCREEN!</span>
@@ -238,6 +240,7 @@ async function uploadVideo() {
       fileInput.value='';
       setTimeout(() => muatVideo(), 3000);
       setTimeout(() => muatVideo(), 10000);
+      setTimeout(() => muatVideo(), 30000);
     } else {
       status.style.color='red'; status.innerText='Gagal mengunggah. ' + (data.error || 'Silakan coba lagi.');
     }
