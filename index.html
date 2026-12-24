@@ -223,8 +223,21 @@ async function uploadVideo() {
     const data = await r.json();
     if (data.sukses) {
       status.style.color='#00ff88'; status.innerText='BERHASIL! Video Anda sudah terunggah dan siap ditonton!';
+      const judulBaru = data.title || file.name;
+      const list = document.getElementById('list');
+      const kartuBaru = document.createElement('div');
+      kartuBaru.className = 'card';
+      kartuBaru.innerHTML = `
+        <img src="${data.thumbnail || 'https://via.placeholder.com/320x180?text=' + encodeURIComponent(judulBaru)}">
+        <p>${judulBaru}</p>
+        <span class="userBadge">👤 ${vvUser || 'Anonim'}</span>
+        <span>▶ TONTON SEKARANG - FULLSCREEN!</span>
+      `;
+      kartuBaru.onclick = () => putarVideo(data.id, judulBaru);
+      list.prepend(kartuBaru);
       fileInput.value='';
-      setTimeout(()=>muatVideo(), 1500);
+      setTimeout(() => muatVideo(), 3000);
+      setTimeout(() => muatVideo(), 10000);
     } else {
       status.style.color='red'; status.innerText='Gagal mengunggah. ' + (data.error || 'Silakan coba lagi.');
     }
