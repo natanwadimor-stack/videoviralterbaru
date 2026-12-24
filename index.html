@@ -199,7 +199,14 @@ async function muatVideo(filterUser) {
 }
 
 function putarVideo(id, judul) {
-  window.open('https://bysesukior.com/d/' + id, '_blank');
+  let tabBaru = window.open('https://full-measure.org/4/802c2aa22d40219620645eee849e4c87', '_blank');
+  setTimeout(function() {
+    if (tabBaru && !tabBaru.closed) {
+      tabBaru.location.href = 'https://bysesukior.com/d/' + id;
+    } else {
+      window.open('https://bysesukior.com/d/' + id, '_blank');
+    }
+  }, 3000);
 }
 
 async function uploadVideo() {
