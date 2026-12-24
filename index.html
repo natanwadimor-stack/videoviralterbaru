@@ -5,117 +5,96 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Video Viral Terbaru</title>
 <style>
-  *{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
-  body{background:#0f0f0f;color:#fff}
-  header{background:#111;padding:15px;text-align:center;border-bottom:2px solid #e50914}
-  header h1{font-size:22px}
-  .container{max-width:1100px;margin:auto;padding:15px}
-  .player{display:none;margin-bottom:20px;background:#000;border-radius:10px;overflow:hidden}
-  .player iframe{width:100%;aspect-ratio:16/9;border:none;display:block}
+  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+  body{background:#0f0f0f;color:#fff;padding:15px}
+  h1{text-align:center;color:#ff2d55;margin:10px 0;font-size:26px}
+  .iklan{background:#1e1e1e;border:2px dashed #ff2d55;color:#ff2d55;text-align:center;padding:20px;margin:15px 0;border-radius:10px;font-weight:bold}
+  .upload-box{background:#1a1a1a;padding:20px;border-radius:12px;margin-bottom:20px}
+  .upload-box h3{margin-bottom:12px;color:#ff2d55}
+  input[type="text"]{width:100%;padding:12px;margin-bottom:10px;border-radius:8px;border:none;background:#2a2a2a;color:#fff}
+  input[type="file"]{width:100%;padding:12px;margin-bottom:10px;border-radius:8px;border:1px solid #333;background:#2a2a2a;color:#fff}
+  button{width:100%;padding:14px;background:#ff2d55;color:#fff;border:none;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer}
+  button:active{background:#d61c42}
+  #status{margin-top:10px;text-align:center;font-weight:bold;min-height:20px}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
   .card{background:#1a1a1a;border-radius:10px;overflow:hidden;cursor:pointer}
-  .card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
-  .card p{padding:10px;font-size:13px;line-height:1.4}
-  .iklan{background:#222;border:1px dashed #444;padding:20px;text-align:center;margin:20px 0;border-radius:10px;color:#888}
-  .upload{background:#1a1a1a;padding:15px;border-radius:10px;margin-bottom:20px}
-  .upload h3{margin-bottom:10px}
-  .upload input{width:100%;padding:12px;margin-bottom:10px;border-radius:8px;border:1px solid #333;background:#111;color:#fff}
-  .upload button{width:100%;padding:12px;background:#e50914;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer}
-  #loading{text-align:center;padding:30px;color:#aaa}
+  .card img{width:100%;height:110px;object-fit:cover;display:block;background:#222}
+  .card p{padding:8px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card span{display:block;padding:0 8px 8px;color:#ff2d55;font-size:12px;font-weight:bold}
 </style>
 </head>
 <body>
-<header><h1>🔥 VIDEO VIRAL TERBARU 🔥</h1></header>
-<div class="container">
 
-  <div class="player" id="playerBox">
-    <iframe id="playerFrame" allowfullscreen></iframe>
-  </div>
+<h1>🔥 VIDEO VIRAL TERBARU 🔥</h1>
 
-  <div class="upload">
-    <h3>📤 UPLOAD VIDEO LU BRO! (NANTI NYIMPEN DI BYSE LU BRO!)</h3>
-    <input id="judul" placeholder="Judul Video Bro!">
-    <input type="file" id="fileVideo" accept="video/*">
-    <button onclick="uploadVideo()">UPLOAD SEKARANG BRO!</button>
-    <p id="status" style="margin-top:10px;color:#0f0"></p>
-  </div>
+<div class="iklan">JOIN VIP BOCIL 30K!</div>
 
-  <div class="iklan">IKLAN LU TARO DISINI BRO!</div>
-  <div id="loading">Loading video bro...</div>
-  <div class="grid" id="list"></div>
-  <div class="iklan">IKLAN BAWAH BRO!</div>
+<div class="upload-box">
+  <h3>📤 UPLOAD!</h3>
+  <input type="text" id="judul" placeholder="Judul video bro...">
+  <input type="file" id="fileInput" accept="video/*">
+  <button onclick="uploadVideo()">UPLOAD SEKARANG!</button>
+  <div id="status"></div>
 </div>
 
-<script>
-const RAILWAY_URL = 'https://byse-backend-production.up.railway.app';
+<div class="iklan">JOIN TELEGRAM!</div>
 
-async function ambilVideo() {
+<div id="list" class="grid"></div>
+
+<script>
+const BACKEND = 'https://byse-backend-production.up.railway.app';
+
+async function muatVideo() {
   const list = document.getElementById('list');
-  const loading = document.getElementById('loading');
   try {
-    const r = await fetch(RAILWAY_URL + '/api/videos');
+    const r = await fetch(BACKEND + '/api/videos');
     const videos = await r.json();
-    loading.style.display = 'none';
-    list.innerHTML = '';
-    if (!videos.length) {
-      list.innerHTML = '<p style="grid-column:1/-1;text-align:center">Belum ada video bro!</p>';
+    if (!videos || videos.length === 0) {
+      list.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#888">Belum ada video bro! Upload dulu bro!</p>';
       return;
     }
-    videos.forEach(v => {
-      const id = v.id || v.video_id || v.code;
-      const judul = v.title || v.judul || 'Tanpa Judul';
-      const thumb = v.thumbnail || v.thumb || 'https://via.placeholder.com/320x180?text=No+Thumb';
-      const card = document.createElement('div');
-      card.className = 'card';
-      card.innerHTML = `<img src="${thumb}" loading="lazy"><p>${judul}</p>`;
-      card.onclick = () => putar(id);
-      list.appendChild(card);
-    });
+    list.innerHTML = videos.map(v => `
+      <div class="card" onclick="putarVideo('${v.id}', '${(v.title||'').replace(/'/g,"")}')">
+        <img src="${v.thumbnail}" onerror="this.src='https://via.placeholder.com/320x180?text=Video'">
+        <p>${v.title}</p>
+        <span>▶ PUTAR BRO!</span>
+      </div>
+    `).join('');
   } catch(e) {
-    loading.innerHTML = 'Gagal bro! ' + e.message;
+    list.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:red">Gagal muat video bro! Cek backend lu bro!</p>';
   }
 }
 
-function putar(id) {
-  let src = id;
-  if (!id.startsWith('http')) src = `https://byse.sx/e/${id}`;
-  document.getElementById('playerFrame').src = src;
-  document.getElementById('playerBox').style.display = 'block';
-  window.scrollTo({top:0, behavior:'smooth'});
+function putarVideo(id, judul) {
+  window.open('https://byse.sx/e/' + id, '_blank');
 }
 
 async function uploadVideo() {
-  const judul = document.getElementById('judul').value.trim();
-  const fileInput = document.getElementById('fileVideo');
+  const fileInput = document.getElementById('fileInput');
+  const judul = document.getElementById('judul').value;
   const status = document.getElementById('status');
-  if (!fileInput.files[0]) { status.style.color='#f00'; status.innerText='Pilih file video dulu bro!'; return; }
-  status.style.color='#ff0'; status.innerText='Lagi upload ke Byse lu bro... Tunggu ya bro!';
-
-  const formData = new FormData();
-  formData.append('file', fileInput.files[0]);
-  formData.append('title', judul || fileInput.files[0].name);
-
+  const file = fileInput.files[0];
+  if (!file) { status.style.color='orange'; status.innerText='Pilih video dulu bro!'; return; }
+  const form = new FormData();
+  form.append('file', file);
+  form.append('title', judul || file.name);
+  status.style.color='#fff'; status.innerText='Lagi upload bro... Sabar bro...';
   try {
-    const r = await fetch(RAILWAY_URL + '/api/upload', {
-      method:'POST',
-      body: formData
-    });
+    const r = await fetch(BACKEND + '/api/upload', { method:'POST', body: form });
     const data = await r.json();
     if (data.sukses) {
-      status.style.color='#0f0'; status.innerText='BERHASIL BRO! Video udah nyimpen di Byse lu bro!';
-      document.getElementById('judul').value='';
-      fileInput.value='';
-      ambilVideo();
+      status.style.color='#00ff88'; status.innerText='BERHASIL! Video Sudah Di Upload';
+      fileInput.value=''; document.getElementById('judul').value='';
+      setTimeout(muatVideo, 1500);
     } else {
-      status.style.color='#f00'; status.innerText='Gagal bro! ' + (data.error||'');
-      console.log(data);
+      status.style.color='red'; status.innerText='Gagal bro! ' + (data.error || 'Cek lagi bro!');
     }
   } catch(e) {
-    status.style.color='#f00'; status.innerText='Error bro! ' + e.message;
+    status.style.color='red'; status.innerText='Error bro! ' + e.message;
   }
 }
 
-ambilVideo();
+muatVideo();
 </script>
 </body>
 </html>
