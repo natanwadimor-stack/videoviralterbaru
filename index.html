@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIDEO BRO</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXX" crossorigin="anonymous"></script>
+</head>
+<body class="bg-black text-white">
+
+<!-- 18+ BRO -->
+<div id="ageGate" class="fixed inset-0 bg-black z-50 flex items-center justify-center p-4">
+  <div class="text-center border-2 border-red-500 p-6 rounded-2xl">
+    <h1 class="text-4xl font-bold text-red-500">18+</h1>
+    <p class="mt-2">Khusus Dewasa Bro!</p>
+    <button onclick="document.getElementById('ageGate').style.display='none'" class="mt-4 bg-red-600 px-6 py-2 rounded-full font-bold">SAYA 18+ BRO!</button>
+  </div>
+</div>
+
+<!-- NAVBAR BRO -->
+<nav class="flex justify-between items-center p-3 bg-zinc-900 sticky top-0 z-40">
+  <h1 class="font-bold text-lg">VIDEO BRO 🔥</h1>
+  <div class="flex items-center gap-2">
+    <button onclick="toggleNotif()" class="relative text-xl">🔔<span id="badgeNotif" class="absolute -top-1 -right-1 bg-red-600 text-xs px-1 rounded-full hidden">0</span></button>
+    <img id="fotoUser" class="w-8 h-8 rounded-full hidden">
+    <span id="namaUser" class="text-sm hidden"></span>
+    <button id="btnLogin" onclick="loginGoogle()" class="bg-white text-black px-3 py-1.5 rounded-full text-sm font-bold">Login Google</button>
+    <button id="btnLogout" onclick="logoutGoogle()" class="bg-red-600 px-3 py-1.5 rounded-full text-sm font-bold hidden">Logout</button>
+  </div>
+</nav>
+
+<!-- PANEL NOTIF BRO -->
+<div id="panelNotif" class="hidden p-3 bg-zinc-800 mx-3 rounded-xl mt-2">
+  <p class="font-bold">Notif Lu Bro!</p>
+  <div id="isiNotif" class="text-sm mt-2 text-zinc-300">Belum ada notif bro!</div>
+</div>
+
+<!-- IKLAN LU BRO -->
+<div class="p-2 bg-yellow-400 text-black text-center text-xs font-bold">
+  IKLAN LU BRO!
+  <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXX" data-ad-slot="1234567890" data-ad-format="auto"></ins>
+</div>
+
+<!-- UPLOAD BRO -->
+<div class="p-4 max-w-2xl mx-auto">
+  <div class="bg-zinc-900 p-4 rounded-2xl">
+    <h2 class="font-bold">Upload Video Bro!</h2>
+    <p class="text-xs text-zinc-400 mt-1">Upload di slicedrive.com dulu bro! Copy link CDN-nya bro!</p>
+    <input id="judul" placeholder="Judul video bro..." class="w-full mt-3 p-2.5 rounded-xl bg-black border border-zinc-700">
+    <input id="linkVideo" placeholder="https://cdn.slicedrive.com/xxxx.mp4" class="w-full mt-2 p-2.5 rounded-xl bg-black border border-zinc-700">
+    <button onclick="uploadVideo()" class="w-full mt-3 bg-red-600 py-2.5 rounded-full font-bold">UPLOAD BRO!</button>
+  </div>
+</div>
+
+<!-- VIDEO BRO -->
+<div class="p-4 max-w-4xl mx-auto">
+  <h2 class="font-bold mb-3">🔥 Paling Banyak Ditonton Bro!</h2>
+  <div id="daftarVideo" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+const firebaseConfig = { apiKey:"API_KEY_FIREBASE_LU", authDomain:"PROJECT.firebaseapp.com", projectId:"PROJECT" };
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+let userSekarang = null;
+
+window.loginGoogle = () => signInWithPopup(auth, new GoogleAuthProvider());
+window.logoutGoogle = () => signOut(auth);
+
+onAuthStateChanged(auth, user => {
+  userSekarang = user;
+  document.getElementById('btnLogin').style.display = user?'none':'block';
+  document.getElementById('btnLogout').style.display = user?'block':'none';
+  document.getElementById('namaUser').classList.toggle('hidden', !user);
+  document.getElementById('fotoUser').classList.toggle('hidden', !user);
+  if(user){
+    document.getElementById('namaUser').innerText = user.displayName; // Cuma nama bro! Email AMAN bro!
+    document.getElementById('fotoUser').src = user.photoURL;
+  }
+  tampilkan();
+});
+
+// DATA DEMO BRO!
+let videos = [
+  {judul:"Video Contoh Bro!", link:"https://cdn.slicedrive.com/Hf0yppWn1.mp4", view:1280, uploader:"Budi", foto:"https://i.pravatar.cc/100?img=1", followers:[]},
+  {judul:"Video Viral Bro!", link:"https://cdn.slicedrive.com/Hf0yppWn1.mp4", view:5400, uploader:"Guest", foto:"", followers:[]},
+];
+let notifLu = [];
+let following = new Set();
+
+function tampilkan(){
+  // Urutkan dari view paling gede bro!
+  videos.sort((a,b)=>b.view-a.view);
+  document.getElementById('daftarVideo').innerHTML = videos.map((v,i)=>`
+    <div class="bg-zinc-900 rounded-2xl overflow-hidden">
+      <video controls class="w-full" src="${v.link}" onplay="tambahView(${i})"></video>
+      <div class="p-3">
+        <p class="font-bold">${v.judul}</p>
+        <p class="text-xs text-zinc-400">👁️ ${v.view.toLocaleString()} ditonton bro!</p>
+        <div class="flex items-center justify-between mt-3">
+          <div class="flex items-center gap-2">
+            ${v.foto?`<img src="${v.foto}" class="w-7 h-7 rounded-full">`:`<span class="text-lg">👤</span>`}
+            <span class="text-sm">${v.uploader}</span>
+            <span class="text-xs text-zinc-500">${v.followers.length} followers</span>
+          </div>
+          <button onclick="followOrang(${i})" class="bg-white text-black text-xs px-3 py-1.5 rounded-full font-bold">${following.has(v.uploader)?'Following ✓':'Follow'}</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+window.tambahView = (i) => { videos[i].view++; tampilkan(); };
+
+window.followOrang = (i) => {
+  const nama = videos[i].uploader;
+  if(following.has(nama)){ following.delete(nama); videos[i].followers--; }
+  else { following.add(nama); videos[i].followers++; }
+  tampilkan();
+};
+
+window.uploadVideo = () => {
+  const judul = document.getElementById('judul').value;
+  const link = document.getElementById('linkVideo').value;
+  if(!judul||!link) return alert('Isi dulu bro!');
+  const nama = userSekarang ? userSekarang.displayName : "Guest";
+  const foto = userSekarang ? userSekarang.photoURL : "";
+  videos.unshift({judul, link, view:0, uploader:nama, foto, followers:[]});
+  
+  // KIRIM NOTIF KE FOLLOWER BRO!
+  videos.forEach(v=>{
+    if(v.uploader===nama && following.has(nama)){
+      notifLu.unshift(`${nama} baru upload: ${judul} bro!`);
+    }
+  });
+  // Demo notif buat diri sendiri bro!
+  if(userSekarang) notifLu.unshift(`Kamu berhasil upload: ${judul} bro!`);
+  updateBadge();
+  tampilkan();
+  alert('Berhasil upload bro!');
+};
+
+function updateBadge(){
+  const b = document.getElementById('badgeNotif');
+  b.innerText = notifLu.length;
+  b.classList.toggle('hidden', notifLu.length===0);
+  document.getElementById('isiNotif').innerHTML = notifLu.length ? notifLu.map(n=>`<p>🔔 ${n}</p>`).join('') : 'Belum ada notif bro!';
+}
+window.toggleNotif = () => {
+  document.getElementById('panelNotif').classList.toggle('hidden');
+  document.getElementById('badgeNotif').classList.add('hidden');
+};
+tampilkan();
+</script>
+</body>
+</html>
