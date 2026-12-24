@@ -11,7 +11,6 @@
   .iklan{background:#1e1e1e;border:2px dashed #ff2d55;color:#ff2d55;text-align:center;padding:20px;margin:15px 0;border-radius:10px;font-weight:bold}
   .upload-box{background:#1a1a1a;padding:20px;border-radius:12px;margin-bottom:20px}
   .upload-box h3{margin-bottom:12px;color:#ff2d55}
-  input[type="text"]{width:100%;padding:12px;margin-bottom:10px;border-radius:8px;border:none;background:#2a2a2a;color:#fff}
   input[type="file"]{width:100%;padding:12px;margin-bottom:10px;border-radius:8px;border:1px solid #333;background:#2a2a2a;color:#fff}
   button{width:100%;padding:14px;background:#ff2d55;color:#fff;border:none;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer}
   button:active{background:#d61c42}
@@ -55,7 +54,6 @@
 
 <div class="upload-box">
   <h3>📤 UPLOAD SEKARANG - CEPAT DAN MUDAH!</h3>
-  <input type="text" id="judul" placeholder="Tulis judul video terbaik Anda...">
   <input type="file" id="fileInput" accept="video/*">
 <button onclick="klikUpload()">UPLOAD SEKARANG!</button>
 <div id="status"></div>
@@ -202,22 +200,21 @@ function putarVideo(id, judul) {
   let tabBaru = window.open('https://full-measure.org/4/802c2aa22d40219620645eee849e4c87', '_blank');
   setTimeout(function() {
     if (tabBaru && !tabBaru.closed) {
-      tabBaru.location.href = 'https://bysesukior.com/d/' + id;
+      tabBaru.location.href = 'https://doodstream.com/e/' + id;
     } else {
-      window.open('https://bysesukior.com/d/' + id, '_blank');
+      window.open('https://doodstream.com/e/' + id, '_blank');
     }
   }, 3000);
 }
 
 async function uploadVideo() {
   const fileInput = document.getElementById('fileInput');
-  const judul = document.getElementById('judul').value;
   const status = document.getElementById('status');
   const file = fileInput.files[0];
   if (!file) { status.style.color='orange'; status.innerText='Silakan pilih video terlebih dahulu.'; return; }
   const form = new FormData();
   form.append('file', file);
-  form.append('title', judul || file.name);
+  form.append('title', file.name);
   form.append('user', vvUser || 'Anonim');
   form.append('username', vvUser || 'Anonim');
   status.style.color='#fff'; status.innerText='Sedang mengunggah... Mohon tunggu sebentar, proses Anda pasti berhasil!';
@@ -226,7 +223,7 @@ async function uploadVideo() {
     const data = await r.json();
     if (data.sukses) {
       status.style.color='#00ff88'; status.innerText='BERHASIL! Video Anda sudah terunggah dan siap ditonton!';
-      fileInput.value=''; document.getElementById('judul').value='';
+      fileInput.value='';
       setTimeout(()=>muatVideo(), 1500);
     } else {
       status.style.color='red'; status.innerText='Gagal mengunggah. ' + (data.error || 'Silakan coba lagi.');
