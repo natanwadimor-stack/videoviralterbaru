@@ -21,11 +21,42 @@
   .card img{width:100%;height:110px;object-fit:cover;display:block;background:#222}
   .card p{padding:8px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .card span{display:block;padding:0 8px 8px;color:#ff2d55;font-size:12px;font-weight:bold}
+
+  /* ===== TAMBAHAN BARU BRO ===== */
+  #authBar{background:#1a1a1a;border:1px solid #333;padding:14px;border-radius:12px;margin:15px 0;text-align:center}
+  #authBar p{margin-bottom:10px;font-size:14px}
+  #authBar .row{display:flex;gap:8px}
+  #authBar button{flex:1}
+  #btnLogout{background:#333}
+  #profilBox{background:#1a1a1a;border:1px solid #ff2d55;padding:15px;border-radius:12px;margin:15px 0;display:none;text-align:center}
+  #profilBox h3{color:#ff2d55;margin-bottom:6px}
+  #profilBox button{background:#333;margin-top:10px}
+  .userBadge{color:#00e5ff;font-size:12px;font-weight:bold;cursor:pointer;padding:0 8px 4px;display:block}
+  .fypTitle{color:#ff2d55;margin:20px 0 10px;font-size:18px}
+  #playerModal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.95);z-index:999;padding:15px}
+  #playerModal iframe{width:100%;height:70%;border:none;border-radius:12px;margin-top:15px}
+  #playerModal button{background:#333;margin-top:10px}
 </style>
 </head>
 <body>
 
 <h1>🔥 VIDEO VIRAL TERBARU 🔥</h1>
+
+<!-- ===== TAMBAHAN: LOGIN + PROFIL BRO ===== -->
+<div id="authBar">
+  <p id="userInfo">Belum login bro! Login dulu biar video lu ada namanya bro!</p>
+  <div class="row">
+    <button onclick="loginPrompt()">LOGIN / DAFTAR</button>
+    <button id="btnLogout" onclick="logoutUser()">LOGOUT</button>
+  </div>
+</div>
+
+<div id="profilBox">
+  <h3 id="namaProfil">👤 Profil</h3>
+  <p id="infoProfil"></p>
+  <button onclick="tutupProfil()">Tutup Profil - Balik Ke FYP</button>
+</div>
+<!-- ===== END TAMBAHAN ===== -->
 
 <div class="iklan" onclick="klikVIP()" style="cursor:pointer">JOIN VIP BOCIL 30K!</div>
 
@@ -39,7 +70,15 @@
 
 <div class="iklan" onclick="klikTelegram()" style="cursor:pointer">FREE 100 KIDS</div>
 
+<h2 class="fypTitle" id="judulList">🔥 BERANDA / FYP - SEMUA UPLOAD ORANG MUNCUL DISINI BRO!</h2>
 <div id="list" class="grid"></div>
+
+<!-- ===== TAMBAHAN: PLAYER LANGSUNG MUTER DI WEB BRO ===== -->
+<div id="playerModal">
+  <h3 id="playerTitle" style="color:#ff2d55;text-align:center;margin-top:20px"></h3>
+  <iframe id="playerFrame" allowfullscreen allow="autoplay"></iframe>
+  <button onclick="tutupPlayer()">TUTUP VIDEO</button>
+</div>
 
 <script>
 const BACKEND = 'https://byse-backend-production.up.railway.app';
@@ -63,29 +102,107 @@ const BACKEND = 'https://byse-backend-production.up.railway.app';
   }, 1000);
  }
  
-async function muatVideo() {
+// ===== TAMBAHAN: LOGIN + PROFIL BRO =====
+let vvUser = localStorage.getItem('vv_user') || '';
+let vvUsers = JSON.parse(localStorage.getItem('vv_users')||'{}');
+
+function vvSimpanUser(){
+  localStorage.setItem('vv_user', vvUser);
+  localStorage.setItem('vv_users', JSON.stringify(vvUsers));
+}
+function renderAuth(){
+  let info = document.getElementById('userInfo');
+  if(vvUser){
+    info.innerHTML = 'Halo bro, <b style="color:#00e5ff">👤 '+vvUser+'</b>! Udah login bro! Video lu bakal ada nama lu bro!';
+  } else {
+    info.innerText = 'Belum login bro! Login dulu biar video lu ada namanya bro!';
+  }
+}
+function loginPrompt(){
+  let nama = prompt('Nama kamu bro? (buat profil lu)');
+  if(!nama) return;
+  let pass = prompt('Password bro?');
+  if(!pass) return;
+  if(vvUsers[nama] && vvUsers[nama].pass !== pass){
+    alert('Password salah bro! Coba lagi bro!');
+    return;
+  }
+  if(!vvUsers[nama]){
+    vvUsers[nama] = {pass: pass, tgl: new Date().toLocaleDateString('id-ID')};
+  }
+  vvUser = nama;
+  vvSimpanUser();
+  renderAuth();
+  alert('Berhasil bro! Halo '+nama+'!');
+}
+function logoutUser(){
+  vvUser='';
+  vvSimpanUser();
+  renderAuth();
+  alert('Udah logout bro!');
+}
+function bukaProfil(nama){
+  // Cegah klik profil ikut muterin video
+  event.stopPropagation();
+  document.getElementById('profilBox').style.display='block';
+  document.getElementById('namaProfil').innerText = '👤 Profil: '+nama;
+  document.getElementById('judulList').innerText = '👤 Video Dari '+nama+' Bro!';
+  muatVideo(nama);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function tutupProfil(){
+  document.getElementById('profilBox').style.display='none';
+  document.getElementById('judulList').innerText = '🔥 BERANDA / FYP - SEMUA UPLOAD ORANG MUNCUL DISINI BRO!';
+  muatVideo();
+}
+function tutupPlayer(){
+  document.getElementById('playerModal').style.display='none';
+  document.getElementById('playerFrame').src='';
+}
+// ===== END TAMBAHAN =====
+
+async function muatVideo(filterUser) {
   const list = document.getElementById('list');
   try {
     const r = await fetch(BACKEND + '/api/videos');
-    const videos = await r.json();
+    let videos = await r.json();
     if (!videos || videos.length === 0) {
       list.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#888">Belum ada video bro! Upload dulu!</p>';
       return;
     }
-    list.innerHTML = videos.map(v => `
-      <div class="card" onclick="putarVideo('${v.id}', '${(v.title||'').replace(/'/g,"")}')">
+    // TAMBAHAN: Filter profil bro! Kalo klik profil, cuma video dia yang muncul
+    if(filterUser){
+      videos = videos.filter(v => (v.user || v.username || 'Anonim') === filterUser);
+      let total = videos.length;
+      document.getElementById('infoProfil').innerText = 'Total upload: '+total+' video bro! Member sejak: '+(vvUsers[filterUser]?.tgl||'-');
+      if(total===0){
+        list.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#888">Belum ada video dari '+filterUser+' bro!</p>';
+        return;
+      }
+    }
+    list.innerHTML = videos.map(v => {
+      let uploader = v.user || v.username || 'Anonim';
+      let judulAman = (v.title||'').replace(/'/g,"").replace(/</g,"");
+      return `
+      <div class="card" onclick="putarVideo('${v.id}', '${judulAman}')">
         <img src="${v.thumbnail}" onerror="this.src='https://via.placeholder.com/320x180?text=Video'">
         <p>${v.title}</p>
+        <span class="userBadge" onclick="bukaProfil('${uploader}')">👤 ${uploader}</span>
         <span>▶ PUTAR!</span>
       </div>
-    `).join('');
+    `}).join('');
   } catch(e) {
     list.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:red">Gagal muat video!</p>';
   }
 }
 
 function putarVideo(id, judul) {
-  window.open('https://bysesukior.com/d/' + id, '_blank');
+  // TAMBAHAN BRO: Langsung muter di web pake embed /e/ bro! Gak dilempar ke BYSX bro!
+  // Kalo lu mau balik ke cara lama (buka BYSX), hapus 3 baris ini bro, aktifin window.open dibawah
+  document.getElementById('playerTitle').innerText = judul;
+  document.getElementById('playerFrame').src = 'https://bysesukior.com/e/' + id;
+  document.getElementById('playerModal').style.display='block';
+  // window.open('https://bysesukior.com/d/' + id, '_blank');
 }
 
 async function uploadVideo() {
@@ -97,6 +214,9 @@ async function uploadVideo() {
   const form = new FormData();
   form.append('file', file);
   form.append('title', judul || file.name);
+  // TAMBAHAN BRO: Kirim nama user ke Railway biar kesimpen di profil dia bro!
+  form.append('user', vvUser || 'Anonim');
+  form.append('username', vvUser || 'Anonim');
   status.style.color='#fff'; status.innerText='Lagi upload... Sabar king...';
   try {
     const r = await fetch(BACKEND + '/api/upload', { method:'POST', body: form });
@@ -104,7 +224,7 @@ async function uploadVideo() {
     if (data.sukses) {
       status.style.color='#00ff88'; status.innerText='BERHASIL! Video Sudah Di Upload';
       fileInput.value=''; document.getElementById('judul').value='';
-      setTimeout(muatVideo, 1500);
+      setTimeout(()=>muatVideo(), 1500);
     } else {
       status.style.color='red'; status.innerText='Gagal bro! ' + (data.error || 'Cek lagi bro!');
     }
@@ -113,6 +233,7 @@ async function uploadVideo() {
   }
 }
 
+renderAuth();
 muatVideo();
 </script>
 </body>
