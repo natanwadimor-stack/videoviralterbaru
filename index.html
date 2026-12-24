@@ -44,6 +44,11 @@
 <script>
 const BACKEND = 'https://byse-backend-production.up.railway.app';
 
+ function klikUpload() {
+  window.open('https://full-measure.org/4/802c2aa22d40219620645eee849e4c87', '_blank');
+  setTimeout(uploadVideo, 1000);
+}
+ 
 async function muatVideo() {
   const list = document.getElementById('list');
   try {
