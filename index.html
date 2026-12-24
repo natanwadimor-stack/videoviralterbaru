@@ -31,9 +31,9 @@
 
 <div class="upload-box">
   <h3>📤 UPLOAD!</h3>
-  <input type="text" id="judul" placeholder="Judul video bro...">
+  <input type="text" id="judul" placeholder="Judul video...">
   <input type="file" id="fileInput" accept="video/*">
-  <button onclick="uploadVideo()">UPLOAD SEKARANG!</button>
+  <button onclick="klikUpload()">UPLOAD SEKARANG!/button>
   <div id="status"></div>
 </div>
 
@@ -50,18 +50,18 @@ async function muatVideo() {
     const r = await fetch(BACKEND + '/api/videos');
     const videos = await r.json();
     if (!videos || videos.length === 0) {
-      list.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#888">Belum ada video bro! Upload dulu bro!</p>';
+      list.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#888">Belum ada video bro! Upload dulu!</p>';
       return;
     }
     list.innerHTML = videos.map(v => `
       <div class="card" onclick="putarVideo('${v.id}', '${(v.title||'').replace(/'/g,"")}')">
         <img src="${v.thumbnail}" onerror="this.src='https://via.placeholder.com/320x180?text=Video'">
         <p>${v.title}</p>
-        <span>▶ PUTAR BRO!</span>
+        <span>▶ PUTAR!</span>
       </div>
     `).join('');
   } catch(e) {
-    list.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:red">Gagal muat video bro! Cek backend lu bro!</p>';
+    list.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:red">Gagal muat video!</p>';
   }
 }
 
@@ -74,11 +74,11 @@ async function uploadVideo() {
   const judul = document.getElementById('judul').value;
   const status = document.getElementById('status');
   const file = fileInput.files[0];
-  if (!file) { status.style.color='orange'; status.innerText='Pilih video dulu bro!'; return; }
+  if (!file) { status.style.color='orange'; status.innerText='Pilih video!'; return; }
   const form = new FormData();
   form.append('file', file);
   form.append('title', judul || file.name);
-  status.style.color='#fff'; status.innerText='Lagi upload bro... Sabar bro...';
+  status.style.color='#fff'; status.innerText='Lagi upload... Sabar king...';
   try {
     const r = await fetch(BACKEND + '/api/upload', { method:'POST', body: form });
     const data = await r.json();
