@@ -17,23 +17,32 @@
   .card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
   .card p{padding:10px;font-size:13px;line-height:1.4}
   .iklan{background:#222;border:1px dashed #444;padding:20px;text-align:center;margin:20px 0;border-radius:10px;color:#888}
+  .upload{background:#1a1a1a;padding:15px;border-radius:10px;margin-bottom:20px}
+  .upload h3{margin-bottom:10px}
+  .upload input{width:100%;padding:12px;margin-bottom:10px;border-radius:8px;border:1px solid #333;background:#111;color:#fff}
+  .upload button{width:100%;padding:12px;background:#e50914;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer}
   #loading{text-align:center;padding:30px;color:#aaa}
 </style>
 </head>
 <body>
-
 <header><h1>🔥 VIDEO VIRAL TERBARU 🔥</h1></header>
-
 <div class="container">
+
   <div class="player" id="playerBox">
     <iframe id="playerFrame" allowfullscreen></iframe>
   </div>
 
-  <div class="iklan">IKLAN LU TARO DISINI BRO! (AdSense / Popunder Lu)</div>
+  <div class="upload">
+    <h3>📤 UPLOAD VIDEO LU BRO! (NANTI NYIMPEN DI BYSE LU BRO!)</h3>
+    <input id="judul" placeholder="Judul Video Bro!">
+    <input type="file" id="fileVideo" accept="video/*">
+    <button onclick="uploadVideo()">UPLOAD SEKARANG BRO!</button>
+    <p id="status" style="margin-top:10px;color:#0f0"></p>
+  </div>
 
+  <div class="iklan">IKLAN LU TARO DISINI BRO!</div>
   <div id="loading">Loading video bro...</div>
   <div class="grid" id="list"></div>
-
   <div class="iklan">IKLAN BAWAH BRO!</div>
 </div>
 
@@ -45,15 +54,13 @@ async function ambilVideo() {
   const loading = document.getElementById('loading');
   try {
     const r = await fetch(RAILWAY_URL + '/api/videos');
-    const data = await r.json();
+    const videos = await r.json();
     loading.style.display = 'none';
-    const videos = data.result || data.data || data || [];
-
+    list.innerHTML = '';
     if (!videos.length) {
-      list.innerHTML = '<p style="grid-column:1/-1;text-align:center">Belum ada video bro! Cek API Key / Endpoint Byse bro!</p>';
+      list.innerHTML = '<p style="grid-column:1/-1;text-align:center">Belum ada video bro!</p>';
       return;
     }
-
     videos.forEach(v => {
       const id = v.id || v.video_id || v.code;
       const judul = v.title || v.judul || 'Tanpa Judul';
@@ -65,16 +72,47 @@ async function ambilVideo() {
       list.appendChild(card);
     });
   } catch(e) {
-    loading.innerHTML = 'Gagal nyambung ke Railway bro!<br>' + e.message;
+    loading.innerHTML = 'Gagal bro! ' + e.message;
   }
 }
 
 function putar(id) {
-  const box = document.getElementById('playerBox');
-  const frame = document.getElementById('playerFrame');
-  frame.src = `https://byse.sx/e/${id}`;
-  box.style.display = 'block';
+  let src = id;
+  if (!id.startsWith('http')) src = `https://byse.sx/e/${id}`;
+  document.getElementById('playerFrame').src = src;
+  document.getElementById('playerBox').style.display = 'block';
   window.scrollTo({top:0, behavior:'smooth'});
+}
+
+async function uploadVideo() {
+  const judul = document.getElementById('judul').value.trim();
+  const fileInput = document.getElementById('fileVideo');
+  const status = document.getElementById('status');
+  if (!fileInput.files[0]) { status.style.color='#f00'; status.innerText='Pilih file video dulu bro!'; return; }
+  status.style.color='#ff0'; status.innerText='Lagi upload ke Byse lu bro... Tunggu ya bro!';
+
+  const formData = new FormData();
+  formData.append('file', fileInput.files[0]);
+  formData.append('title', judul || fileInput.files[0].name);
+
+  try {
+    const r = await fetch(RAILWAY_URL + '/api/upload', {
+      method:'POST',
+      body: formData
+    });
+    const data = await r.json();
+    if (data.sukses) {
+      status.style.color='#0f0'; status.innerText='BERHASIL BRO! Video udah nyimpen di Byse lu bro!';
+      document.getElementById('judul').value='';
+      fileInput.value='';
+      ambilVideo();
+    } else {
+      status.style.color='#f00'; status.innerText='Gagal bro! ' + (data.error||'');
+      console.log(data);
+    }
+  } catch(e) {
+    status.style.color='#f00'; status.innerText='Error bro! ' + e.message;
+  }
 }
 
 ambilVideo();
